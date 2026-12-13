@@ -32,7 +32,7 @@ useHead({
             <article class="post-card">
               <div class="packet">
                 <div class="packet__top"><span>Farm note</span><span class="reg" aria-hidden="true"></span></div>
-                <div class="packet__art"><img :src="entry.cover" alt="" width="200" height="200" loading="lazy"></div>
+                <div class="packet__art"><img :src="entry.cover" :alt="entry.alt" width="200" height="200" loading="lazy"></div>
                 <h2 class="packet__name"><a :href="entry.url">{{ entry.title }}</a></h2>
                 <p class="post-card__excerpt">{{ entry.description }}</p>
                 <p class="post-card__by"><span>Bramblecut Farm</span><span class="post-date">{{ entry.date }}</span></p>

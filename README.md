@@ -36,13 +36,13 @@ npm install
 npm run dev
 ```
 
-Write the finished static site to `.output/public/`, linked as `dist/`:
+Write the finished static site to `dist/`:
 
 ```
-npm run generate
+npm run build
 ```
 
-The site title, description and every service setting live in `app/app.config.ts`. Each page is `app/pages/<route>.vue`; the shared header and footer are `app/layouts/default.vue`, and the head every page shares (the fonts, `assets/css/styles.css`, `assets/js/main.js`) is `app.head` in `nuxt.config.ts`. Styles, scripts and images sit in `public/assets/`. Links are plain `<a href>`, so every page loads in full and `main.js` runs on each one; text that shows a literal `{{` carries `v-pre`, so Vue prints it as written. Blog posts are `posts/*.html`, each opening with its front matter; `app/utils/posts.js` reads them newest first, `app/components/BlogList.vue` lists them 6 to a page at `/blog/` and `/blog/page/<n>/`, and `app/pages/blog/[slug].vue` shows one.
+Every service setting lives in `app/app.config.ts`, with the site title and description, which no page shows until your own markup reads them. Pages are `app/pages/<route>.vue`, each setting its title and description in its `useHead` call; the shared header and footer are `app/layouts/default.vue`, and the head every page shares (the fonts, `assets/css/styles.css`, `assets/js/main.js`) is `app.head` in `nuxt.config.ts`. Styles, scripts and images sit in `public/assets/`. Links are plain `<a href>`, so every page loads in full and `main.js` runs on each one; text that shows a literal `{{` carries `v-pre`, so Vue prints it as written. Blog posts are `posts/*.html`, each opening with its front matter; `app/utils/posts.js` reads them newest first, `app/components/BlogList.vue` lists them 6 to a page at `/blog/` and `/blog/page/<n>/`, and `app/pages/blog/[slug].vue` shows one.
 
 To deploy, connect the repo to Netlify: the included `netlify.toml` runs that same build and publishes `dist`. Any static host works the same way.
 
@@ -62,6 +62,8 @@ To deploy, connect the repo to Netlify: the included `netlify.toml` runs that sa
 - `/about/` About the farm
 - `/contact/` Write to the farm
 - `/blog/` Farm notes
+
+The pages show the email address support@dreamr.design: replace it with your own.
 
 ## Settings
 

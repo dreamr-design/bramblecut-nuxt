@@ -4,20 +4,46 @@
 const FILES = import.meta.glob('../../posts/*.html', { query: '?raw', import: 'default', eager: true });
 const POSTS_PER_PAGE = 6;
 
+// A post file's front matter block between --- lines
+const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
+
+// A post file's front matter values, a quoted one read as the JSON string it is
+function frontMatter(text, where = 'a post') {
+  const match = FRONT_MATTER.exec(text);
+  const front = {};
+  for (const line of (match ? match[1] : '').split(/\r?\n/)) {
+    const at = line.indexOf(':');
+    if (at < 1) continue;
+    const key = line.slice(0, at).trim();
+    const value = line.slice(at + 1).trim();
+    if (!value.startsWith('"')) front[key] = value;
+    else {
+      try {
+        front[key] = JSON.parse(value);
+      } catch {
+        throw new Error(`${where}: ${key} is not a JSON string`);
+      }
+    }
+  }
+  return front;
+}
+
+// A post's slug: its file name less the extension and a leading yyyy-mm-dd- date
+function slugOf(fileName) {
+  return fileName.replace(/\.[^.]+$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '');
+}
+
 /**
- * One post: the JSON values of its front matter between --- lines, then its HTML body
+ * One post: its front matter between --- lines, then its HTML body
  * @param {string} file - The post file's path
  * @param {string} text - The file
  * @returns {object}
  */
 function readPost(file, text) {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text);
+  const match = FRONT_MATTER.exec(text);
   if (!match) throw new Error(`${file} opens with no front matter`);
-  const data = Object.fromEntries(match[1].split(/\r?\n/).filter(Boolean).map((line) => {
-    const at = line.indexOf(':');
-    return [line.slice(0, at).trim(), JSON.parse(line.slice(at + 1))];
-  }));
-  const slug = file.split('/').pop().replace(/\.html$/, '');
+  const data = frontMatter(text, file);
+  const slug = slugOf(file.split('/').pop());
   return {
     slug,
     url: `/blog/${slug}/`,
@@ -26,6 +52,7 @@ function readPost(file, text) {
     title: data.title,
     description: data.description,
     cover: data.cover ? `/assets/${data.cover}` : '',
+    alt: data.alt || '',
     content: text.slice(match[0].length).trim(),
   };
 }
